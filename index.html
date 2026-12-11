@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html data-page-node-id="SIIn1tazTCJqvvOIF8Ob30" lang="zh-CN"><head data-page-node-id="CCQnnXqWzzVUUT0cyNNi1j">
+  <meta data-page-node-id="Kwj1KuiMrgRLotGfyupB9L" charset="UTF-8">
+  <meta data-page-node-id="PGGzDf8FAWB6P9Wyi59yFt" name="viewport" content="width=device-width, initial-scale=1.0">
+  <title data-page-node-id="YHwPGHpOIbE98jzoJEdx9Y" data-pnid-children="TUzEccIKR0mxrKE51vRSuF">订单进度实时看板</title>
+  <link data-page-node-id="JJv6jz6IfyIBDmQQXNjLWY" rel="icon" href="data:,">
+  <script data-page-node-id="CmBPzuRpoawGa0KuYG1fAM" src="./echarts.min.js"></script>
+  <!-- 看板数据由 Supabase 公共存储驱动, 零云资源点消耗 -->
+  <style data-page-node-id="mygyjqzqkZmA8nLz8QZVew" data-pnid-children="enJVS1ISntXsZzlRPtJvPL">
+    :root {
+      --navy: #102a43;
+      --navy-2: #173b5c;
+      --blue: #1d4ed8;
+      --green: #10b981;
+      --red: #ef4444;
+      --orange: #f59e0b;
+      --purple: #8b5cf6;
+      --text: #17212f;
+      --muted: #667085;
+      --line: #e6ebf2;
+      --panel: #fff;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+    }
+
+    body {
+      background: linear-gradient(180deg, #eef3f9 0%, #f7f9fc 100%);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      height: 100vh;
+      display: grid;
+      grid-template-rows: auto auto auto auto 1fr auto;
+      gap: 10px;
+      padding: 14px 18px 10px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 66px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, var(--navy), var(--navy-2));
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(16, 42, 67, .18);
+    }
+
+    .brand { display: flex; align-items: center; gap: 13px; min-width: 0; }
+
+    .logo {
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #2f80ed, #56ccf2);
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
+    }
+
+    .h1 {
+      font-size: clamp(21px, 1.55vw, 30px);
+      font-weight: 800;
+      line-height: 1.15;
+      white-space: nowrap;
+    }
+
+    .h2 {
+      margin-top: 4px;
+      font-size: clamp(9px, .62vw, 12px);
+      letter-spacing: 2.1px;
+      color: rgba(255,255,255,.62);
+      white-space: nowrap;
+    }
+
+    .top-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: rgba(16, 185, 129, .16);
+      border: 1px solid rgba(16, 185, 129, .38);
+      color: #a7f3d0;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 0 rgba(52, 211, 153, .55);
+      animation: pulse 1.8s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(52, 211, 153, .55); }
+      70% { box-shadow: 0 0 0 8px rgba(52, 211, 153, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(52, 211, 153, 0); }
+    }
+
+    .snapshot, .clock {
+      font-size: clamp(12px, .85vw, 16px);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .snapshot { color: rgba(255,255,255,.78); }
+    .clock { font-weight: 700; }
+
+    select, button {
+      height: 34px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,.24);
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      padding: 0 11px;
+    }
+
+    select option { color: #17212f; }
+
+    button {
+      background: #2f80ed;
+      border-color: #2f80ed;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { background: #2563eb; }
+
+    .station-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    .station {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--sc, var(--blue));
+      border-radius: 10px;
+      background: var(--panel);
+      box-shadow: 0 4px 12px rgba(16, 24, 40, .04);
+      min-width: 0;
+    }
+
+    .station-name {
+      font-size: clamp(12px, .85vw, 16px);
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .station-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .station-state {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .6px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #ecfdf3;
+      color: #067647;
+      white-space: nowrap;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 10px;
+      height: clamp(118px, 15vh, 160px);
+    }
+
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--c, var(--blue));
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(16, 24, 40, .05);
+      padding: 11px 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .kpi-code {
+      position: absolute;
+      top: 9px;
+      right: 10px;
+      font-size: 10px;
+      color: #98a2b3;
+      letter-spacing: .6px;
+    }
+
+    .kpi-label {
+      font-size: clamp(12px, .85vw, 16px);
+      font-weight: 600;
+      color: #475467;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .kpi-value {
+      margin-top: 5px;
+      font-size: clamp(24px, 2.05vw, 40px);
+      font-weight: 800;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -.8px;
+    }
+
+    .kpi-sub {
+      margin-top: 6px;
+      font-size: clamp(10px, .68vw, 13px);
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .up { color: var(--green); font-weight: 700; }
+    .down { color: var(--red); font-weight: 700; }
+
+    .ops-grid {
+      display: grid;
+      grid-template-columns: 2.15fr 1fr;
+      gap: 10px;
+      height: clamp(145px, 17vh, 180px);
+    }
+
+    .line-cards {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .line-card, .attention-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(16, 24, 40, .05);
+      padding: 11px 13px;
+      min-width: 0;
+    }
+
+    .line-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .line-name { font-size: clamp(14px, 1vw, 19px); font-weight: 800; }
+    .line-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .run-state {
+      font-size: 11px;
+      font-weight: 800;
+      color: #067647;
+      background: #ecfdf3;
+      border-radius: 999px;
+      padding: 4px 9px;
+      white-space: nowrap;
+    }
+
+    .line-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .metric-label { font-size: 11px; color: var(--muted); }
+    .metric-value { font-size: clamp(17px, 1.25vw, 25px); font-weight: 800; margin-top: 2px; }
+
+    .progress-shell {
+      height: 8px;
+      margin-top: 9px;
+      border-radius: 999px;
+      background: #edf1f7;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+    }
+
+    .line-foot {
+      margin-top: 5px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .attention-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: clamp(14px, 1vw, 19px);
+      font-weight: 800;
+    }
+
+    .alert-count {
+      font-size: 11px;
+      color: #b42318;
+      background: #fef3f2;
+      border: 1px solid #fecdca;
+      border-radius: 999px;
+      padding: 3px 8px;
+    }
+
+    .attention-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px dashed var(--line);
+      font-size: 12px;
+    }
+
+    .attention-row:last-child { border-bottom: 0; }
+    .attention-row span:first-child { color: var(--muted); }
+    .attention-row b { font-size: 15px; font-variant-numeric: tabular-nums; }
+
+    .trend-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .trend-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: 0 6px 16px rgba(16, 24, 40, .05);
+      padding: 11px 12px 8px;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .card-title {
+      font-size: clamp(13px, .95vw, 18px);
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tag {
+      font-size: 10px;
+      color: var(--muted);
+      background: #f2f4f7;
+      border-radius: 999px;
+      padding: 3px 8px;
+      white-space: nowrap;
+    }
+
+    .table-wrap { overflow: hidden; margin-bottom: 4px; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      table-layout: fixed;
+      font-size: clamp(10px, .72vw, 14px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    th, td {
+      padding: 5px 4px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    th:first-child, td:first-child { width: 74px; text-align: left; }
+    th { color: var(--muted); background: #f8fafc; font-weight: 700; }
+    tr.latest td { background: #ecfdf3; color: #067647; font-weight: 700; animation: rowPulse 1.8s infinite; }
+    @keyframes rowPulse {
+      0%, 100% { box-shadow: inset 0 0 0 0 rgba(16, 185, 129, 0); }
+      50% { box-shadow: inset 0 0 0 2px rgba(16, 185, 129, .28); }
+    }
+
+    .chart-box { flex: 1; min-height: 130px; overflow: hidden; }
+    .chart { width: 100%; height: 100%; min-height: 130px; }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      color: #98a2b3;
+      font-size: 11px;
+      line-height: 1.3;
+      padding: 0 3px;
+    }
+
+    .screen-mode .top-right select,
+    .screen-mode .top-right button,
+    .screen-mode .footer { display: none; }
+
+    .screen-mode .app { padding: 12px 14px 8px; gap: 8px; }
+
+    @media (max-width: 1500px) {
+      .app { padding: 10px 12px 8px; gap: 8px; }
+      .topbar { min-height: 58px; padding: 8px 12px; }
+      .logo { width: 40px; height: 40px; flex-basis: 40px; }
+      .kpi-grid { height: clamp(104px, 14vh, 140px); }
+      .ops-grid { height: clamp(132px, 16vh, 160px); }
+      th, td { padding: 4px 3px; }
+    }
+
+    @media (max-width: 1100px) {
+      html, body { overflow: auto; }
+      .app { height: auto; min-height: 100vh; grid-template-rows: auto; }
+      .topbar { flex-wrap: wrap; }
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); height: auto; }
+      .station-strip { grid-template-columns: 1fr; }
+      .ops-grid { grid-template-columns: 1fr; height: auto; }
+      .line-cards { grid-template-columns: 1fr; }
+      .trend-grid { grid-template-columns: 1fr; }
+      .chart-box, .chart { height: 240px; }
+    }
+  </style>
+</head>
+<body data-page-node-id="KSyOPBCE8E8Ws2VqXRf3aL">
+  <div data-page-node-id="MW1HAg8DCrN4iM9yJ184vT" class="app">
+    <header data-page-node-id="4GYZRxSQEwJXcJAbMMdO7T" class="topbar">
+      <div data-page-node-id="M2CaGUNBVxtJEZ79tJLLKT" class="brand">
+        <div data-page-node-id="ick4Jzi6soyTTTDCnCcmJx" class="logo">OPB</div>
+        <div data-page-node-id="MoceA5SQs9o2X7DHBNNHez">
+          <div data-page-node-id="GDkgaEI3zZEqkHGqYYOXqT" class="h1">订单进度实时看板</div>
+          <div data-page-node-id="N4Du7ufG3dWUJBROTSxW3x" class="h2">REAL-TIME ORDER PROGRESS BOARD</div>
+        </div>
+      </div>
+      <div data-page-node-id="89KKn9Fi7eyEUPeYG1JWLW" class="top-right">
+        <div data-page-node-id="LnTWpcO6Tm69KmwnIRKn8q" class="status-pill"><span data-page-node-id="h3um1ExisPKY3SHnewGH1M" class="dot"></span>系统在线 · 自动更新</div>
+        <div data-page-node-id="IRIcpU9A53NEORuVBjLHLp" class="snapshot" id="snapshotText">数据快照 --</div>
+        <div data-page-node-id="8TGehaBUf6UU8QhKTzR9ld" class="clock" id="nowClock">--</div>
+        <select data-page-node-id="LjEFTZjcpSeVqIvE2HlhjL" id="whFilter" aria-label="仓库筛选">
+          <option data-page-node-id="3WkgcPk8aErhc1fYAuNUps" value="ALL">全部仓库</option>
+          <option data-page-node-id="wJbnMUrg1MYe9wnfwFzCmT" value="05仓">05仓</option>
+          <option data-page-node-id="KABzbxc090AR5kf9zh1Cwn" value="06仓">06仓</option>
+        </select>
+        <button data-page-node-id="mBsEwWj3N8Ncfax7rj2hY8" type="button" id="fullBtn" title="按 F 切换全屏">全屏投屏</button>
+      </div>
+    </header>
+
+    <section data-page-node-id="SVyG7FMM9xJ6jxP1mAgIlh" class="station-strip">
+      <div data-page-node-id="uwyiiP4gGPbr3kSCLEOkZa" class="station">
+        <div data-page-node-id="r3qRSAxK6p4uIQTrfne5tO"><div data-page-node-id="Kxj0JVIofBIRSGrkBHDVbY" class="station-name">STATION 01 · 订单接入</div><div data-page-node-id="wTsJfHH8aSXM6hHuo3UMJy" class="station-sub">订单总量 / 未发监控</div></div>
+        <div data-page-node-id="wEV6klpj9lZmGBZHkKtFjL" class="station-state">ONLINE</div>
+      </div>
+      <div data-page-node-id="XGEQnCABaCkt57Y97z2Tx2" class="station">
+        <div data-page-node-id="lIQ90dcCFRLCBLKXJUpTGd"><div data-page-node-id="EB4n2qHglqUGAabxmnHbLy" class="station-name">STATION 02 · 波次处理</div><div data-page-node-id="89bDHe1YhCYGWr1vzffntm" class="station-sub">关单 / 团购 / 待发</div></div>
+        <div data-page-node-id="0dTik56HRfj1mIB4zKyjis" class="station-state">RUNNING</div>
+      </div>
+      <div data-page-node-id="UubOH6j5XbSoK5vPrt5IcU" class="station">
+        <div data-page-node-id="BJqG2XOiwxUpS72p17xMK1"><div data-page-node-id="FRCYZNpAyClwFBq8w6i2mq" class="station-name">STATION 03 · 发运出库</div><div data-page-node-id="oYbArGikfq6u7wBp0C5RxM" class="station-sub">已发 / UPH / 未进波次</div></div>
+        <div data-page-node-id="zkCeyGvC5DobeM9tRoWRpv" class="station-state">RUNNING</div>
+      </div>
+    </section>
+
+    <section data-page-node-id="HvZv4bVeevyvn4CS3Jdibg" class="kpi-grid" id="kpiGrid"></section>
+
+    <section data-page-node-id="CrHkpojDQaq06qciThSQzJ" class="ops-grid">
+      <div data-page-node-id="ciMGEqDEkysFzrspRfal5u" class="line-cards" id="lineCards"></div>
+      <article data-page-node-id="4hWvI7wshdWkNUMYOS7rNH" class="attention-card">
+        <div data-page-node-id="qtwC0NAlMyeTUXykCykIaG" class="attention-title">异常 / 关注项 <span data-page-node-id="KLNXJMWIMHYE9MA7vj89pH" class="alert-count" id="alertCount">--</span></div>
+        <div data-page-node-id="AMmOBKxe7muaxVRUKKPMOB" id="attentionRows"></div>
+      </article>
+    </section>
+
+    <section data-page-node-id="YSFWwjYGTKQWeUz1kxBtDl" class="trend-grid">
+      <article data-page-node-id="5ZpgJBOegI0AeFpsXZbKIE" class="trend-card">
+        <div data-page-node-id="EvEfdz0dwV1HYEfiHfFWPM" class="card-head"><div data-page-node-id="xHgLtDaplQCOlBo0UhGIFJ" class="card-title">1. 订单总量 / 已发货总量 / 剩余总量</div></div>
+        <div data-page-node-id="R4EghzafeGF0GvaFzxtFxs" class="table-wrap"><table data-page-node-id="wp2WaHwx63SnLs9et4pqBd" id="tbl1"></table></div>
+        <div data-page-node-id="KTgbgP7AkzIDUBXaZylr5P" class="chart-box"><div data-page-node-id="HBppzz2AjFdbCsscCjvIPD" class="chart" id="chart1"></div></div>
+      </article>
+      <article data-page-node-id="fLkiYNWuswnrv55KLZ7Chw" class="trend-card">
+        <div data-page-node-id="RnhFWOVXkH6uPMVhBctQUF" class="card-head"><div data-page-node-id="MK01XI57LaR2XpDnXDkGR4" class="card-title">2. 团购总单量 / 已关单 / 已发 / 待发</div></div>
+        <div data-page-node-id="z6EO5FTDbP0ChnXhv4Jvcn" class="table-wrap"><table data-page-node-id="zJbq7FwA9viz34gGJQXHWP" id="tbl2"></table></div>
+        <div data-page-node-id="cAaXYyWUmC4oTXTPGgx1EP" class="chart-box"><div data-page-node-id="zIvK4xxh2u8V6FqtokOX3C" class="chart" id="chart2"></div></div>
+      </article>
+      <article data-page-node-id="Uh1IGjmp6MmXrcCf5MUfDl" class="trend-card">
+        <div data-page-node-id="9llTAqDZ4IXS0IDVROf0oh" class="card-head"><div data-page-node-id="VimUjBSqBhPZBIqu7yLRoA" class="card-title">3. 总订单量 / 散单已发 / 团购已发</div></div>
+        <div data-page-node-id="xihAMrmeKXCyrTrCfmIWqA" class="table-wrap"><table data-page-node-id="4zJDePTK3BP37YUkOEPSx7" id="tbl3"></table></div>
+        <div data-page-node-id="iOhFMxrdwB6NCFEzM87DED" class="chart-box"><div data-page-node-id="ANXnRRXg8M2loTdrO6Wdeq" class="chart" id="chart3"></div></div>
+      </article>
+    </section>
+
+    
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script data-page-node-id="MQMX3Elpm6RHnwrjoGK6CH" data-pnid-children="UQWhz7Q1asQpHTYVujvbgD">
+    let TOTAL_HOURS = 345.4;
+
+    // 云表 SDK 已移除, 看板数据只来自 Supabase 公共存储 (零 WorkBuddy 云资源点)
+
+    const DATA = [
+      { time: "2026-12-11 08:57", warehouse: "05仓", total: 8589, shipped: 0, unshipped: 8589, groupOrders: 2537, groupDone: 0, groupPending: 2537, notInWave: 1959, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-11 08:57", warehouse: "06仓", total: 3140, shipped: 0, unshipped: 3140, groupOrders: 2403, groupDone: 0, groupPending: 2403, notInWave: 734, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-11 09:05", warehouse: "05仓", total: 8714, shipped: 0, unshipped: 8714, groupOrders: 2537, groupDone: 0, groupPending: 2537, notInWave: 2085, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-11 09:05", warehouse: "06仓", total: 3277, shipped: 0, unshipped: 3277, groupOrders: 2403, groupDone: 0, groupPending: 2403, notInWave: 871, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-11 09:17", warehouse: "05仓", total: 8761, shipped: 775, unshipped: 7986, groupOrders: 2498, groupDone: 0, groupPending: 2498, notInWave: 2172, singleDone: 775, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-11 09:17", warehouse: "06仓", total: 3294, shipped: 0, unshipped: 3294, groupOrders: 2403, groupDone: 0, groupPending: 2403, notInWave: 888, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-11 09:26", warehouse: "05仓", total: 8844, shipped: 1125, unshipped: 7719, groupOrders: 2498, groupDone: 0, groupPending: 2498, notInWave: 2255, singleDone: 1125, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-11 09:26", warehouse: "06仓", total: 3311, shipped: 0, unshipped: 3311, groupOrders: 2403, groupDone: 0, groupPending: 2403, notInWave: 905, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-11 09:56", warehouse: "05仓", total: 9165, shipped: 3003, unshipped: 6162, groupOrders: 2498, groupDone: 0, groupPending: 2498, notInWave: 2580, singleDone: 1811, groupClosed: 1192, groupNotProduced: 1192 },
+      { time: "2026-12-11 09:56", warehouse: "06仓", total: 3380, shipped: 190, unshipped: 3190, groupOrders: 2403, groupDone: 0, groupPending: 2403, notInWave: 974, singleDone: -105, groupClosed: 295, groupNotProduced: 295 },
+      { time: "2026-12-11 10:26", warehouse: "05仓", total: 9683, shipped: 3881, unshipped: 5802, groupOrders: 2498, groupDone: 0, groupPending: 2498, notInWave: 3100, singleDone: 2484, groupClosed: 1397, groupNotProduced: 1397 },
+      { time: "2026-12-11 10:26", warehouse: "06仓", total: 3452, shipped: 853, unshipped: 2599, groupOrders: 2403, groupDone: 190, groupPending: 2213, notInWave: 1046, singleDone: 0, groupClosed: 853, groupNotProduced: 663 }
+    ];
+
+    const NUM_KEYS = ["total", "shipped", "unshipped", "groupOrders", "groupDone", "groupPending", "notInWave", "singleDone", "groupClosed", "groupNotProduced"];
+    const charts = {};
+    const chartState = {};
+    let currentFilter = "ALL";
+
+    function fmt(n) { return Number(n || 0).toLocaleString("zh-CN"); }
+    function pad(n) { return String(n).padStart(2, "0"); }
+    function rate(a, b) { return b ? (a / b * 100) : 0; }
+
+    function filteredRows() {
+      return DATA.filter(r => currentFilter === "ALL" || r.warehouse === currentFilter);
+    }
+
+    function groupedSnapshots() {
+      // 只取当天: DATA 是跨天累积的(HTML 内嵌历史), 云表暂停时不会被当天数据替换,
+      // 若不在此过滤, 图表会把昨天 27 个点 + 今天 4 个点混画, X 轴 HH:MM 重复看似"没更新"
+      const d = new Date();
+      const ymd = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      const map = {};
+      filteredRows().forEach(r => {
+        if (String(r.time || "").slice(0, 10) !== ymd) return;
+        if (!map[r.time]) {
+          const o = { time: r.time };
+          NUM_KEYS.forEach(k => o[k] = 0);
+          map[r.time] = o;
+        }
+        NUM_KEYS.forEach(k => map[r.time][k] += Number(r[k] || 0));
+      });
+      return Object.values(map).sort((a, b) => a.time.localeCompare(b.time));
+    }
+
+    function latestRows() {
+      const rows = filteredRows();
+      const t = rows.reduce((m, r) => r.time > m ? r.time : m, "");
+      return rows.filter(r => r.time === t);
+    }
+
+    function deltaText(cur, prev, label) {
+      if (prev === undefined) return label;
+      const d = cur - prev;
+      if (d > 0) return '<span class="up">+' + fmt(d) + "</span> " + label;
+      if (d < 0) return '<span class="down">' + fmt(d) + "</span> " + label;
+      return "持平 " + label;
+    }
+
+    function updateClock() {
+      const d = new Date();
+      document.getElementById("nowClock").textContent =
+        d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()) + " " +
+        pad(d.getHours()) + ":" + pad(d.getMinutes()) + ":" + pad(d.getSeconds());
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    }
+
+    function renderKpi() {
+      const snaps = groupedSnapshots();
+      if (!snaps.length) return;
+      const cur = snaps[snaps.length - 1];
+      const prev = snaps.length > 1 ? snaps[snaps.length - 2] : null;
+      const uph = TOTAL_HOURS ? cur.groupDone / TOTAL_HOURS : 0;
+
+      document.getElementById("snapshotText").textContent = "数据快照 " + cur.time;
+
+      const cards = [
+        { code: "K01", label: "当前订单总量", value: fmt(cur.total), sub: prev ? deltaText(cur.total, prev.total, "较上次") : "最新快照", color: "#5470c6" },
+        { code: "K02", label: "剩余未发总量", value: fmt(cur.unshipped), sub: prev ? deltaText(cur.unshipped, prev.unshipped, "较上次") : "未发数量", color: "#ef4444" },
+        { code: "K03", label: "散单已发货数量", value: fmt(cur.singleDone), sub: "已发 - 团购已关单", color: "#3b82f6" },
+        { code: "K04", label: "团购已关单数量", value: fmt(cur.groupClosed), sub: "周度发货统计", color: "#f59e0b" },
+        { code: "K05", label: "团购已发货数量", value: fmt(cur.groupDone), sub: "团购抽检结果汇总", color: "#10b981" },
+        { code: "K06", label: "团购待发货数量", value: fmt(cur.groupPending), sub: "团购总量 - 已发货", color: "#ef4444" },
+        { code: "K07", label: "团购实时UPH", value: uph.toFixed(1), sub: "单/小时｜总工时 " + TOTAL_HOURS + "h", color: "#8b5cf6" }
+      ];
+
+      document.getElementById("kpiGrid").innerHTML = cards.map(c =>
+        '<div class="kpi-card" style="--c:' + c.color + '">' +
+          '<div class="kpi-code">' + c.code + "</div>" +
+          '<div class="kpi-label">' + c.label + "</div>" +
+          '<div class="kpi-value">' + c.value + "</div>" +
+          '<div class="kpi-sub">' + c.sub + "</div>" +
+        "</div>"
+      ).join("");
+    }
+
+    function renderLines() {
+      const rows = latestRows();
+      const html = ["05仓", "06仓"].map((wh, idx) => {
+        const r = rows.find(x => x.warehouse === wh);
+        if (!r) return "";
+        const p = rate(r.shipped, r.total).toFixed(1);
+        return '<article class="line-card">' +
+          '<div class="line-head"><div><div class="line-name">' + wh + " · LINE-0" + (idx + 1) + "</div>" +
+          '<div class="line-sub">生产/发运节拍监控</div></div><div class="run-state">RUNNING</div></div>' +
+          '<div class="line-metrics">' +
+            '<div><div class="metric-label">订单总量</div><div class="metric-value">' + fmt(r.total) + "</div></div>" +
+            '<div><div class="metric-label">已发货</div><div class="metric-value">' + fmt(r.shipped) + "</div></div>" +
+            '<div><div class="metric-label">剩余未发</div><div class="metric-value">' + fmt(r.unshipped) + "</div></div>" +
+          "</div>" +
+          '<div class="progress-shell"><div class="progress-fill" style="width:' + p + '%"></div></div>' +
+          '<div class="line-foot"><span>发货完成率</span><b>' + p + "%</b></div>" +
+        "</article>";
+      }).join("");
+      document.getElementById("lineCards").innerHTML = html;
+    }
+
+    function renderAttention() {
+      const snaps = groupedSnapshots();
+      if (!snaps.length) return;
+      const cur = snaps[snaps.length - 1];
+      document.getElementById("alertCount").textContent = "3 项";
+      document.getElementById("attentionRows").innerHTML =
+        '<div class="attention-row"><span>未进波次</span><b style="color:#b42318">' + fmt(cur.notInWave) + "</b></div>" +
+        '<div class="attention-row"><span>团购待发货</span><b style="color:#b54708">' + fmt(cur.groupPending) + "</b></div>" +
+        '<div class="attention-row"><span>团购已关单未生产</span><b>' + fmt(cur.groupNotProduced) + "</b></div>";
+    }
+
+    function baseOption() {
+      return {
+        animationDuration: 500,
+        grid: { left: "8%", right: "4%", top: "22%", bottom: "18%" },
+        legend: { bottom: 0, itemWidth: 13, itemHeight: 8, textStyle: { color: "#667085", fontSize: 11 } },
+        tooltip: { trigger: "axis", axisPointer: { type: "line" } },
+        xAxis: {
+          type: "category",
+          boundaryGap: false,
+          axisLine: { lineStyle: { color: "#d0d5dd" } },
+          axisLabel: { color: "#667085", fontSize: 11 }
+        },
+        yAxis: {
+          type: "value",
+          name: "单量",
+          nameTextStyle: { color: "#667085", fontSize: 11 },
+          axisLabel: { color: "#667085", fontSize: 11 },
+          splitLine: { lineStyle: { color: "#eef1f6" } }
+        }
+      };
+    }
+
+    function renderTrend(tableId, chartId, cols, colors) {
+      const snaps = groupedSnapshots();
+      const table = document.getElementById(tableId);
+
+      if (!snaps.length) {
+        table.innerHTML = "";
+        charts[chartId].clear();
+        return;
+      }
+
+      const latest = snaps[snaps.length - 1];
+      table.innerHTML =
+        "<thead><tr><th>拉取时间</th>" +
+        cols.map(c => "<th>" + c.short + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        '<tr class="latest"><td>' + latest.time.slice(11) + "</td>" +
+        cols.map(c => "<td>" + fmt(latest[c.key]) + "</td>").join("") +
+        "</tr>" +
+        "</tbody>";
+
+      chartState[chartId] = { cols, colors, snaps, active: 0 };
+      paintTrend(chartId);
+    }
+
+    function buildTrendSeries(chartId) {
+      const st = chartState[chartId];
+      const { cols, colors, snaps, active } = st;
+      const lastSnap = snaps[snaps.length - 1];
+      const lastIndex = snaps.length - 1;
+
+      const series = cols.map((c, i) => ({
+        name: c.label,
+        type: "line",
+        smooth: true,
+        symbol: "circle",
+        symbolSize: 7,
+        data: snaps.map((s, idx) => {
+          if (idx !== lastIndex) return s[c.key];
+          return {
+            value: s[c.key],
+            symbolSize: i === active ? 12 : 8,
+            itemStyle: {
+              color: colors[i],
+              borderColor: "#fff",
+              borderWidth: i === active ? 2 : 1,
+              opacity: i === active ? 1 : .55,
+              shadowBlur: i === active ? 10 : 0,
+              shadowColor: colors[i]
+            },
+            label: {
+              show: i === active,
+              position: i % 2 === 0 ? "top" : "bottom",
+              distance: 8,
+              formatter: fmt(s[c.key]),
+              color: colors[i],
+              fontWeight: 800,
+              fontSize: 11,
+              backgroundColor: "rgba(255,255,255,.92)",
+              borderColor: colors[i],
+              borderWidth: 1,
+              borderRadius: 4,
+              padding: [2, 5]
+            }
+          };
+        }),
+        lineStyle: { color: colors[i], width: i === active ? 3 : 2, opacity: i === active ? 1 : .72 },
+        itemStyle: { color: colors[i] },
+        areaStyle: i === 0 ? { color: "rgba(84,112,198,0.07)" } : undefined,
+        z: i === active ? 6 : 5
+      }));
+
+      const activeCol = cols[active];
+      series.push({
+        name: activeCol.label,
+        type: "effectScatter",
+        coordinateSystem: "cartesian2d",
+        data: [[lastSnap.time.slice(11), lastSnap[activeCol.key]]],
+        symbolSize: 10,
+        rippleEffect: { brushType: "stroke", scale: 3.6, period: 2 },
+        itemStyle: { color: colors[active], opacity: .95 },
+        tooltip: { show: false },
+        silent: true,
+        z: 10
+      });
+
+      return series;
+    }
+
+    function paintTrend(chartId) {
+      const st = chartState[chartId];
+      if (!st) return;
+      const opt = baseOption();
+      opt.xAxis.data = st.snaps.map(s => s.time.slice(11));
+      opt.series = buildTrendSeries(chartId);
+      charts[chartId].setOption(opt, true);
+    }
+
+    function advanceTrendLabels() {
+      Object.keys(chartState).forEach(id => {
+        const st = chartState[id];
+        st.active = (st.active + 1) % st.cols.length;
+        paintTrend(id);
+      });
+    }
+
+    function renderEmptyState() {
+      document.getElementById("snapshotText").textContent = "数据快照 --｜等待首次拉取";
+      const labels = ["当前订单总量", "剩余未发总量", "散单已发货数量", "团购已关单数量", "团购已发货数量", "团购待发货数量", "团购实时UPH"];
+      const colors = ["#5470c6", "#ef4444", "#3b82f6", "#f59e0b", "#10b981", "#ef4444", "#8b5cf6"];
+      document.getElementById("kpiGrid").innerHTML = labels.map((label, i) =>
+        '<div class="kpi-card" style="--c:' + colors[i] + '">' +
+          '<div class="kpi-code">K0' + (i + 1) + "</div>" +
+          '<div class="kpi-label">' + label + "</div>" +
+          '<div class="kpi-value">--</div>' +
+          '<div class="kpi-sub">等待拉取</div>' +
+        "</div>"
+      ).join("");
+      const hint = '<div style="padding:22px;text-align:center;color:#98a2b3;font-size:14px;">暂无当天数据，等待新数据上传</div>';
+      document.getElementById("lineCards").innerHTML = hint;
+      document.getElementById("attentionRows").innerHTML = hint;
+    }
+
+    function renderAll() {
+      if (!groupedSnapshots().length) renderEmptyState();
+      renderKpi();
+      renderLines();
+      renderAttention();
+      renderTrend("tbl1", "chart1", [
+        { key: "total", label: "订单总量", short: "订单总量" },
+        { key: "shipped", label: "已发货总量", short: "已发货" },
+        { key: "unshipped", label: "剩余总量", short: "剩余" }
+      ], ["#5470c6", "#10b981", "#ef4444"]);
+      renderTrend("tbl2", "chart2", [
+        { key: "groupOrders", label: "团购总单量", short: "团购总量" },
+        { key: "groupClosed", label: "已关单数量", short: "已关单" },
+        { key: "groupDone", label: "已发货数量", short: "已发货" },
+        { key: "groupPending", label: "待发数量", short: "待发" }
+      ], ["#5470c6", "#f59e0b", "#10b981", "#ef4444"]);
+      renderTrend("tbl3", "chart3", [
+        { key: "total", label: "总订单量", short: "总订单" },
+        { key: "singleDone", label: "散单已发数量", short: "散单已发" },
+        { key: "groupDone", label: "团购已发数量", short: "团购已发" }
+      ], ["#5470c6", "#3b82f6", "#f59e0b"]);
+    }
+
+    ["chart1", "chart2", "chart3"].forEach(id => {
+      charts[id] = echarts.init(document.getElementById(id));
+    });
+
+    // 容器尺寸变化时同步图表尺寸（表格行渲染会改变容器高度，导致 canvas 溢出被裁切）
+    if (window.ResizeObserver) {
+      const ro = new ResizeObserver(() => {
+        Object.values(charts).forEach(c => c.resize());
+      });
+      ["chart1", "chart2", "chart3"].forEach(id => ro.observe(document.getElementById(id)));
+    }
+
+    // 保留仓库筛选状态，避免自动刷新后重置为"全部仓库"
+    const savedFilter = sessionStorage.getItem("whFilter") || "ALL";
+    currentFilter = savedFilter;
+    document.getElementById("whFilter").value = savedFilter;
+
+    document.getElementById("whFilter").addEventListener("change", e => {
+      currentFilter = e.target.value;
+      sessionStorage.setItem("whFilter", currentFilter);
+      renderAll();
+    });
+
+    document.getElementById("fullBtn").addEventListener("click", toggleFullscreen);
+
+    document.addEventListener("fullscreenchange", () => {
+      document.getElementById("fullBtn").textContent = document.fullscreenElement ? "退出全屏" : "全屏投屏";
+      setTimeout(() => Object.values(charts).forEach(c => c.resize()), 120);
+    });
+
+    document.addEventListener("keydown", e => {
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "select" || tag === "textarea") return;
+      if (e.key === "f" || e.key === "F") {
+        e.preventDefault();
+        toggleFullscreen();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      Object.values(charts).forEach(c => c.resize());
+    });
+
+    if (new URLSearchParams(location.search).has("screen")) {
+      document.body.classList.add("screen-mode");
+    }
+
+    // 自动更新：抓最新页面 → 解析数据 → 局部重绘（不 reload，全屏投屏不中断）
+    let lastSnapshotTime = DATA.length ? DATA[DATA.length - 1].time : "";
+    let lastChangeAt = Date.now();
+    let mqttActive = false;  // 收到 Supabase 有效数据后为 true
+
+    // 兜底整页刷新：仅非全屏时允许，避免投屏时退出全屏
+    function hardReload(reason) {
+      if (document.fullscreenElement) return;
+      const u = new URL(location.href);
+      u.searchParams.set("_r", reason + "_" + Date.now());
+      location.replace(u.toString());
+    }
+
+    // 从 HTML 中安全解析 DATA 数组（把无引号 key 规范化为 JSON 后 parse，不用 eval）
+    function parseDataFromHtml(html) {
+      const m = html.match(/const DATA\s*=\s*(\[[\s\S]*?\]);/);
+      if (!m) return null;
+      try {
+        const json = m[1].replace(/([{,]\s*)([A-Za-z_$][\w$]*)\s*:/g, '$1"$2":');
+        const arr = JSON.parse(json);
+        if (!Array.isArray(arr)) return null;
+        // 与云表路径一致：只取当天数据，零点后静态 DATA 里的昨天数据不再回填
+        const d = new Date();
+        const ymd = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+        return arr.filter(r => String(r.time || "").slice(0, 10) === ymd);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function parseHoursFromHtml(html) {
+      // 兼容 const / let 两种声明，避免只匹配 const 导致工时变化永远检测不到
+      const m = html.match(/(?:const|let)\s+TOTAL_HOURS\s*=\s*([\d.]+)\s*;/);
+      return m ? parseFloat(m[1]) : null;
+    }
+
+    // 云表行 → 看板数据点：只取当天，按 时间+仓库 去重，按时间升序
+    function rowsFromCloud(rows) {
+      const d = new Date();
+      const ymd = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      const map = new Map();
+      const num = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
+      for (const r of rows) {
+        if (String(r.captured_at || "").slice(0, 10) !== ymd) continue;
+        const row = {
+          time: r.captured_at, warehouse: r.warehouse,
+          total: num(r.total), shipped: num(r.shipped), unshipped: num(r.unshipped),
+          groupOrders: num(r.group_orders), groupDone: num(r.group_done), groupPending: num(r.group_pending),
+          notInWave: num(r.not_in_wave), singleDone: num(r.single_done),
+          groupClosed: num(r.group_closed), groupNotProduced: num(r.group_not_produced)
+        };
+        map.set(row.time + "|" + row.warehouse, row);
+      }
+      return Array.from(map.values()).sort((a, b) => a.time.localeCompare(b.time));
+    }
+
+    // ===== Supabase 公共存储: 脚本每30分钟 PUT board.json, 前端定时 fetch 刷新 =====
+    // 国内 MQTT 公共 broker WSS 不通, 改用 Supabase Storage 公共桶(同域可读, 零云资源点)
+    const SUPA_DATA_URL = "https://wxhdqwsiurdodxhttvmx.supabase.co/storage/v1/object/public/board/board.json";
+
+    function applyRemoteRows(rows, hours) {
+      if (!Array.isArray(rows)) return;
+      const d = new Date();
+      const ymd = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+      // 与云表路径一致: 只取当天, 按 时间+仓库 去重, 升序
+      const map = new Map();
+      for (const r of rows) {
+        if (String(r.time || "").slice(0, 10) !== ymd) continue;
+        map.set(r.time + "|" + r.warehouse, r);
+      }
+      const arr = Array.from(map.values()).sort((a, b) => String(a.time).localeCompare(String(b.time)));
+      mqttActive = true;
+      if (!arr.length) {
+        // 零点后 Supabase 里还是昨天的快照: 清空显示空态
+        if (DATA.length || lastSnapshotTime) {
+          DATA.length = 0; lastSnapshotTime = ""; TOTAL_HOURS = 0;
+          lastChangeAt = Date.now(); renderAll();
+        }
+        return;
+      }
+      const latest = arr[arr.length - 1].time;
+      const h = Number(hours) || TOTAL_HOURS;
+      const hoursChanged = h !== TOTAL_HOURS;
+      const timeChanged = latest !== lastSnapshotTime;
+      if (!timeChanged && !hoursChanged) return;
+      if (timeChanged) {
+        DATA.length = 0; arr.forEach(r => DATA.push(r)); lastSnapshotTime = latest;
+      }
+      TOTAL_HOURS = h;
+      lastChangeAt = Date.now();
+      renderAll();
+    }
+
+    async function fetchSupabase() {
+      try {
+        // ?t 时间戳绕过 CDN 缓存, 确保拿到每30分钟 PUT 的最新快照
+        const resp = await fetch(SUPA_DATA_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (!resp.ok) return;
+        const msg = await resp.json();
+        if (msg && msg.version === 1) applyRemoteRows(msg.rows, msg.totalHours);
+      } catch (e) { /* 网络抖动忽略, 下次轮询重试 */ }
+    }
+
+    // 启动时拉一次, 之后每 60 秒轮询 (脚本每30分钟更新数据)
+    fetchSupabase();
+    setInterval(fetchSupabase, 60000);
+    // 每 10 分钟重建图表，防止长时间投屏 ECharts 内部状态漂移
+    setInterval(() => { Object.values(charts).forEach(c => c.resize()); }, 600000);
+
+    updateClock();
+    renderAll();
+    setInterval(updateClock, 1000);
+    setInterval(advanceTrendLabels, 1600);
+  </script>
+
+
+</body></html>
