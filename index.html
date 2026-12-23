@@ -2,9 +2,12 @@
 <html data-page-node-id="SIIn1tazTCJqvvOIF8Ob30" lang="zh-CN"><head data-page-node-id="CCQnnXqWzzVUUT0cyNNi1j">
   <meta data-page-node-id="Kwj1KuiMrgRLotGfyupB9L" charset="UTF-8">
   <meta data-page-node-id="PGGzDf8FAWB6P9Wyi59yFt" name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
   <title data-page-node-id="YHwPGHpOIbE98jzoJEdx9Y" data-pnid-children="TUzEccIKR0mxrKE51vRSuF">订单进度实时看板</title>
   <link data-page-node-id="JJv6jz6IfyIBDmQQXNjLWY" rel="icon" href="data:,">
-  <script data-page-node-id="CmBPzuRpoawGa0KuYG1fAM" src="./echarts.min.js"></script>
+  <script data-page-node-id="CmBPzuRpoawGa0KuYG1fAM" src="./echarts.min.js?v=20261223a"></script>
+  <script>if(!window.echarts){document.write('<script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"><\/script>');}</script>
   <!-- 看板数据由 Supabase 公共存储驱动, 零云资源点消耗 -->
   <style data-page-node-id="mygyjqzqkZmA8nLz8QZVew" data-pnid-children="enJVS1ISntXsZzlRPtJvPL">
     :root {
@@ -254,10 +257,13 @@
 
     .ops-grid {
       display: grid;
-      grid-template-columns: 2.15fr 1fr;
+      /* 与 station-strip / trend-grid 共用三列轨道，保证竖向分割线严格对齐 */
+      grid-template-columns: repeat(3, 1fr);
       gap: 10px;
       height: clamp(145px, 17vh, 180px);
     }
+    .ops-grid .line-cards { grid-column: 1 / 3; }
+    .ops-grid .attention-card { grid-column: 3; }
 
     .line-cards {
       display: grid;
@@ -464,6 +470,7 @@
       .kpi-grid { grid-template-columns: repeat(4, 1fr); height: auto; }
       .station-strip { grid-template-columns: 1fr; }
       .ops-grid { grid-template-columns: 1fr; height: auto; }
+      .ops-grid .line-cards, .ops-grid .attention-card { grid-column: auto; }
       .line-cards { grid-template-columns: 1fr; }
       .trend-grid { grid-template-columns: 1fr; }
       .chart-box, .chart { height: 240px; }
@@ -539,25 +546,30 @@
     
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
   <script data-page-node-id="MQMX3Elpm6RHnwrjoGK6CH" data-pnid-children="UQWhz7Q1asQpHTYVujvbgD">
-    let TOTAL_HOURS = 345.4;
+    let TOTAL_HOURS = 19.5;
 
     // 云表 SDK 已移除, 看板数据只来自 Supabase 公共存储 (零 WorkBuddy 云资源点)
 
     const DATA = [
-      { time: "2026-12-11 08:57", warehouse: "05仓", total: 8589, shipped: 0, unshipped: 8589, groupOrders: 2537, groupDone: 0, groupPending: 2537, notInWave: 1959, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
-      { time: "2026-12-11 08:57", warehouse: "06仓", total: 3140, shipped: 0, unshipped: 3140, groupOrders: 2403, groupDone: 0, groupPending: 2403, notInWave: 734, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
-      { time: "2026-12-11 09:05", warehouse: "05仓", total: 8714, shipped: 0, unshipped: 8714, groupOrders: 2537, groupDone: 0, groupPending: 2537, notInWave: 2085, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
-      { time: "2026-12-11 09:05", warehouse: "06仓", total: 3277, shipped: 0, unshipped: 3277, groupOrders: 2403, groupDone: 0, groupPending: 2403, notInWave: 871, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
-      { time: "2026-12-11 09:17", warehouse: "05仓", total: 8761, shipped: 775, unshipped: 7986, groupOrders: 2498, groupDone: 0, groupPending: 2498, notInWave: 2172, singleDone: 775, groupClosed: 0, groupNotProduced: 0 },
-      { time: "2026-12-11 09:17", warehouse: "06仓", total: 3294, shipped: 0, unshipped: 3294, groupOrders: 2403, groupDone: 0, groupPending: 2403, notInWave: 888, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
-      { time: "2026-12-11 09:26", warehouse: "05仓", total: 8844, shipped: 1125, unshipped: 7719, groupOrders: 2498, groupDone: 0, groupPending: 2498, notInWave: 2255, singleDone: 1125, groupClosed: 0, groupNotProduced: 0 },
-      { time: "2026-12-11 09:26", warehouse: "06仓", total: 3311, shipped: 0, unshipped: 3311, groupOrders: 2403, groupDone: 0, groupPending: 2403, notInWave: 905, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
-      { time: "2026-12-11 09:56", warehouse: "05仓", total: 9165, shipped: 3003, unshipped: 6162, groupOrders: 2498, groupDone: 0, groupPending: 2498, notInWave: 2580, singleDone: 1811, groupClosed: 1192, groupNotProduced: 1192 },
-      { time: "2026-12-11 09:56", warehouse: "06仓", total: 3380, shipped: 190, unshipped: 3190, groupOrders: 2403, groupDone: 0, groupPending: 2403, notInWave: 974, singleDone: -105, groupClosed: 295, groupNotProduced: 295 },
-      { time: "2026-12-11 10:26", warehouse: "05仓", total: 9683, shipped: 3881, unshipped: 5802, groupOrders: 2498, groupDone: 0, groupPending: 2498, notInWave: 3100, singleDone: 2484, groupClosed: 1397, groupNotProduced: 1397 },
-      { time: "2026-12-11 10:26", warehouse: "06仓", total: 3452, shipped: 853, unshipped: 2599, groupOrders: 2403, groupDone: 190, groupPending: 2213, notInWave: 1046, singleDone: 0, groupClosed: 853, groupNotProduced: 663 }
+      { time: "2026-12-23 08:56", warehouse: "05仓", total: 8955, shipped: 0, unshipped: 8955, groupOrders: 2069, groupDone: 0, groupPending: 2069, notInWave: 2487, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-23 08:56", warehouse: "06仓", total: 2342, shipped: 0, unshipped: 2342, groupOrders: 0, groupDone: 0, groupPending: 0, notInWave: 2341, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-23 09:26", warehouse: "05仓", total: 9212, shipped: 551, unshipped: 8661, groupOrders: 2069, groupDone: 0, groupPending: 2069, notInWave: 2748, singleDone: 551, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-23 09:26", warehouse: "06仓", total: 2643, shipped: 0, unshipped: 2643, groupOrders: 0, groupDone: 0, groupPending: 0, notInWave: 2642, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-23 10:26", warehouse: "05仓", total: 9920, shipped: 3998, unshipped: 5922, groupOrders: 2175, groupDone: 136, groupPending: 2039, notInWave: 3357, singleDone: 2069, groupClosed: 1929, groupNotProduced: 1793 },
+      { time: "2026-12-23 10:26", warehouse: "06仓", total: 2758, shipped: 0, unshipped: 2758, groupOrders: 0, groupDone: 0, groupPending: 0, notInWave: 2757, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-23 10:56", warehouse: "05仓", total: 9921, shipped: 4777, unshipped: 5144, groupOrders: 2927, groupDone: 531, groupPending: 2396, notInWave: 2606, singleDone: 2742, groupClosed: 2035, groupNotProduced: 1504 },
+      { time: "2026-12-23 10:56", warehouse: "06仓", total: 2843, shipped: 0, unshipped: 2843, groupOrders: 0, groupDone: 0, groupPending: 0, notInWave: 2842, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-23 11:26", warehouse: "05仓", total: 10224, shipped: 5645, unshipped: 4579, groupOrders: 2927, groupDone: 665, groupPending: 2262, notInWave: 1207, singleDone: 3533, groupClosed: 2112, groupNotProduced: 1447 },
+      { time: "2026-12-23 11:26", warehouse: "06仓", total: 2947, shipped: 0, unshipped: 2947, groupOrders: 0, groupDone: 0, groupPending: 0, notInWave: 2946, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-23 11:56", warehouse: "05仓", total: 10259, shipped: 6746, unshipped: 3513, groupOrders: 2927, groupDone: 788, groupPending: 2139, notInWave: 1246, singleDone: 4068, groupClosed: 2678, groupNotProduced: 1890 },
+      { time: "2026-12-23 11:56", warehouse: "06仓", total: 3089, shipped: 0, unshipped: 3089, groupOrders: 0, groupDone: 0, groupPending: 0, notInWave: 3088, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-23 12:26", warehouse: "05仓", total: 11421, shipped: 6793, unshipped: 4628, groupOrders: 2927, groupDone: 788, groupPending: 2139, notInWave: 2413, singleDone: 4090, groupClosed: 2703, groupNotProduced: 1915 },
+      { time: "2026-12-23 12:26", warehouse: "06仓", total: 3236, shipped: 0, unshipped: 3236, groupOrders: 0, groupDone: 0, groupPending: 0, notInWave: 3235, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-23 12:56", warehouse: "05仓", total: 11904, shipped: 6815, unshipped: 5089, groupOrders: 2927, groupDone: 788, groupPending: 2139, notInWave: 2897, singleDone: 4112, groupClosed: 2703, groupNotProduced: 1915 },
+      { time: "2026-12-23 12:56", warehouse: "06仓", total: 3383, shipped: 0, unshipped: 3383, groupOrders: 0, groupDone: 0, groupPending: 0, notInWave: 3382, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-23 13:27", warehouse: "05仓", total: 12362, shipped: 8105, unshipped: 4257, groupOrders: 2927, groupDone: 1329, groupPending: 1598, notInWave: 3356, singleDone: 5178, groupClosed: 2927, groupNotProduced: 1598 },
+      { time: "2026-12-23 13:27", warehouse: "06仓", total: 3531, shipped: 0, unshipped: 3531, groupOrders: 0, groupDone: 0, groupPending: 0, notInWave: 3530, singleDone: 0, groupClosed: 0, groupNotProduced: 0 }
     ];
 
     const NUM_KEYS = ["total", "shipped", "unshipped", "groupOrders", "groupDone", "groupPending", "notInWave", "singleDone", "groupClosed", "groupNotProduced"];
@@ -625,7 +637,10 @@
       if (!snaps.length) return;
       const cur = snaps[snaps.length - 1];
       const prev = snaps.length > 1 ? snaps[snaps.length - 2] : null;
-      const uph = TOTAL_HOURS ? cur.groupDone / TOTAL_HOURS : 0;
+      // 团购UPH固定口径：仅 05仓 团购已发货数量 ÷ 总工时（不受仓库筛选影响，不含 06仓）
+      const w05 = DATA.find(r => r.warehouse === "05仓" && r.time === cur.time)
+        || DATA.filter(r => r.warehouse === "05仓").sort((a, b) => String(b.time).localeCompare(String(a.time)))[0];
+      const uph = TOTAL_HOURS ? Number(w05 ? w05.groupDone : 0) / TOTAL_HOURS : 0;
 
       document.getElementById("snapshotText").textContent = "数据快照 " + cur.time;
 
@@ -651,7 +666,7 @@
 
     function renderLines() {
       const rows = latestRows();
-      const html = ["05仓", "06仓"].map((wh, idx) => {
+      let html = ["05仓", "06仓"].map((wh, idx) => {
         const r = rows.find(x => x.warehouse === wh);
         if (!r) return "";
         const p = rate(r.shipped, r.total).toFixed(1);
@@ -667,6 +682,23 @@
           '<div class="line-foot"><span>发货完成率</span><b>' + p + "%</b></div>" +
         "</article>";
       }).join("");
+      // 单仓筛选时补一张订单构成卡，填满第二列；全部由现有真实字段计算，不编造承运商数据
+      if (rows.length === 1) {
+        const r = rows[0];
+        const singleOrders = Math.max(r.total - r.groupOrders, 0);
+        const gp = rate(r.groupDone, r.groupOrders).toFixed(1);
+        html += '<article class="line-card">' +
+          '<div class="line-head"><div><div class="line-name">' + r.warehouse + ' · 订单构成</div>' +
+          '<div class="line-sub">团购 / 散单 / 未进波次结构</div></div><div class="run-state">ANALYSIS</div></div>' +
+          '<div class="line-metrics">' +
+            '<div><div class="metric-label">团购订单</div><div class="metric-value">' + fmt(r.groupOrders) + '</div></div>' +
+            '<div><div class="metric-label">散单订单</div><div class="metric-value">' + fmt(singleOrders) + '</div></div>' +
+            '<div><div class="metric-label">未进波次</div><div class="metric-value">' + fmt(r.notInWave) + '</div></div>' +
+          '</div>' +
+          '<div class="progress-shell"><div class="progress-fill" style="width:' + gp + '%"></div></div>' +
+          '<div class="line-foot"><span>团购发货进度（' + fmt(r.groupDone) + ' / ' + fmt(r.groupOrders) + '）</span><b>' + gp + '%</b></div>' +
+        "</article>";
+      }
       document.getElementById("lineCards").innerHTML = html;
     }
 
