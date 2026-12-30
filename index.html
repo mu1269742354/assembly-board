@@ -547,65 +547,13 @@
   </div>
 
   <script data-page-node-id="MQMX3Elpm6RHnwrjoGK6CH" data-pnid-children="UQWhz7Q1asQpHTYVujvbgD">
-    let TOTAL_HOURS = 98.0;
+    let TOTAL_HOURS = 197.1;
 
     // 云表 SDK 已移除, 看板数据只来自 Supabase 公共存储 (零 WorkBuddy 云资源点)
 
     const DATA = [
-      { time: "2026-12-29 08:57", warehouse: "05仓", total: 8929, shipped: 0, unshipped: 8929, groupOrders: 1430, groupDone: 0, groupPending: 1430, notInWave: 3957, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
-      { time: "2026-12-29 08:57", warehouse: "06仓", total: 2225, shipped: 0, unshipped: 2225, groupOrders: 0, groupDone: 0, groupPending: 0, notInWave: 1289, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
-      { time: "2026-12-29 09:27", warehouse: "05仓", total: 9232, shipped: 631, unshipped: 8601, groupOrders: 1919, groupDone: 0, groupPending: 1919, notInWave: 3703, singleDone: 530, groupClosed: 101, groupNotProduced: 101 },
-      { time: "2026-12-29 09:27", warehouse: "06仓", total: 2525, shipped: 0, unshipped: 2525, groupOrders: 1390, groupDone: 0, groupPending: 1390, notInWave: 501, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
-      { time: "2026-12-29 09:57", warehouse: "05仓", total: 9561, shipped: 2701, unshipped: 6860, groupOrders: 1919, groupDone: 119, groupPending: 1800, notInWave: 4034, singleDone: 1362, groupClosed: 1339, groupNotProduced: 1220 },
-      { time: "2026-12-29 09:57", warehouse: "06仓", total: 2587, shipped: 0, unshipped: 2587, groupOrders: 1390, groupDone: 0, groupPending: 1390, notInWave: 563, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
-      { time: "2026-12-29 10:27", warehouse: "05仓", total: 9872, shipped: 3877, unshipped: 5995, groupOrders: 1919, groupDone: 794, groupPending: 1125, notInWave: 4356, singleDone: 2067, groupClosed: 1810, groupNotProduced: 1016 },
-      { time: "2026-12-29 10:27", warehouse: "06仓", total: 2657, shipped: 64, unshipped: 2593, groupOrders: 1390, groupDone: 0, groupPending: 1390, notInWave: 633, singleDone: 64, groupClosed: 0, groupNotProduced: 0 },
-      { time: "2026-12-29 10:58", warehouse: "05仓", total: 10318, shipped: 5080, unshipped: 5238, groupOrders: 1919, groupDone: 794, groupPending: 1125, notInWave: 3003, singleDone: 3161, groupClosed: 1919, groupNotProduced: 1125 },
-      { time: "2026-12-29 10:58", warehouse: "06仓", total: 2744, shipped: 782, unshipped: 1962, groupOrders: 1390, groupDone: 0, groupPending: 1390, notInWave: 719, singleDone: 219, groupClosed: 563, groupNotProduced: 563 },
-      { time: "2026-12-29 11:27", warehouse: "05仓", total: 10725, shipped: 5631, unshipped: 5094, groupOrders: 1919, groupDone: 1005, groupPending: 914, notInWave: 2872, singleDone: 3712, groupClosed: 1919, groupNotProduced: 914 },
-      { time: "2026-12-29 11:27", warehouse: "06仓", total: 2865, shipped: 947, unshipped: 1918, groupOrders: 1390, groupDone: 0, groupPending: 1390, notInWave: 840, singleDone: 219, groupClosed: 728, groupNotProduced: 728 },
-      { time: "2026-12-29 11:57", warehouse: "05仓", total: 11168, shipped: 6361, unshipped: 4807, groupOrders: 1919, groupDone: 1398, groupPending: 521, notInWave: 3317, singleDone: 4442, groupClosed: 1919, groupNotProduced: 521 },
-      { time: "2026-12-29 11:57", warehouse: "06仓", total: 2989, shipped: 1352, unshipped: 1637, groupOrders: 1390, groupDone: 0, groupPending: 1390, notInWave: 964, singleDone: 391, groupClosed: 961, groupNotProduced: 961 },
-      { time: "2026-12-29 12:27", warehouse: "05仓", total: 11583, shipped: 6442, unshipped: 5141, groupOrders: 1919, groupDone: 1398, groupPending: 521, notInWave: 3735, singleDone: 4523, groupClosed: 1919, groupNotProduced: 521 },
-      { time: "2026-12-29 12:27", warehouse: "06仓", total: 3131, shipped: 1353, unshipped: 1778, groupOrders: 1390, groupDone: 0, groupPending: 1390, notInWave: 1106, singleDone: 392, groupClosed: 961, groupNotProduced: 961 },
-      { time: "2026-12-29 12:57", warehouse: "05仓", total: 12024, shipped: 6442, unshipped: 5582, groupOrders: 1919, groupDone: 1398, groupPending: 521, notInWave: 4178, singleDone: 4523, groupClosed: 1919, groupNotProduced: 521 },
-      { time: "2026-12-29 12:57", warehouse: "06仓", total: 3301, shipped: 1589, unshipped: 1712, groupOrders: 1390, groupDone: 0, groupPending: 1390, notInWave: 1276, singleDone: 329, groupClosed: 1260, groupNotProduced: 1260 },
-      { time: "2026-12-29 13:27", warehouse: "05仓", total: 12573, shipped: 7303, unshipped: 5270, groupOrders: 3688, groupDone: 1798, groupPending: 1890, notInWave: 2005, singleDone: 5384, groupClosed: 1919, groupNotProduced: 121 },
-      { time: "2026-12-29 13:27", warehouse: "06仓", total: 3464, shipped: 1744, unshipped: 1720, groupOrders: 1390, groupDone: 355, groupPending: 1035, notInWave: 1438, singleDone: 484, groupClosed: 1260, groupNotProduced: 905 },
-      { time: "2026-12-29 13:57", warehouse: "05仓", total: 12959, shipped: 8537, unshipped: 4422, groupOrders: 4159, groupDone: 1919, groupPending: 2240, notInWave: 1330, singleDone: 6281, groupClosed: 2256, groupNotProduced: 337 },
-      { time: "2026-12-29 13:57", warehouse: "06仓", total: 3585, shipped: 1941, unshipped: 1644, groupOrders: 2059, groupDone: 694, groupPending: 1365, notInWave: 282, singleDone: 551, groupClosed: 1390, groupNotProduced: 696 },
-      { time: "2026-12-29 14:27", warehouse: "05仓", total: 13363, shipped: 10000, unshipped: 3363, groupOrders: 4159, groupDone: 2061, groupPending: 2098, notInWave: 1385, singleDone: 6928, groupClosed: 3072, groupNotProduced: 1011 },
-      { time: "2026-12-29 14:27", warehouse: "06仓", total: 3689, shipped: 1985, unshipped: 1704, groupOrders: 2059, groupDone: 1061, groupPending: 998, notInWave: 383, singleDone: 595, groupClosed: 1390, groupNotProduced: 329 },
-      { time: "2026-12-29 14:57", warehouse: "05仓", total: 13766, shipped: 11300, unshipped: 2466, groupOrders: 4159, groupDone: 2268, groupPending: 1891, notInWave: 1190, singleDone: 7533, groupClosed: 3767, groupNotProduced: 1499 },
-      { time: "2026-12-29 14:57", warehouse: "06仓", total: 3800, shipped: 2496, unshipped: 1304, groupOrders: 2059, groupDone: 1326, groupPending: 733, notInWave: 493, singleDone: 706, groupClosed: 1790, groupNotProduced: 464 },
-      { time: "2026-12-29 15:27", warehouse: "05仓", total: 14189, shipped: 12187, unshipped: 2002, groupOrders: 4707, groupDone: 2488, groupPending: 2219, notInWave: 908, singleDone: 8028, groupClosed: 4159, groupNotProduced: 1671 },
-      { time: "2026-12-29 15:27", warehouse: "06仓", total: 3971, shipped: 2642, unshipped: 1329, groupOrders: 2059, groupDone: 1436, groupPending: 623, notInWave: 536, singleDone: 751, groupClosed: 1891, groupNotProduced: 455 },
-      { time: "2026-12-29 15:58", warehouse: "05仓", total: 14700, shipped: 12593, unshipped: 2107, groupOrders: 4707, groupDone: 2761, groupPending: 1946, notInWave: 1060, singleDone: 8434, groupClosed: 4159, groupNotProduced: 1398 },
-      { time: "2026-12-29 15:58", warehouse: "06仓", total: 4103, shipped: 2998, unshipped: 1105, groupOrders: 2059, groupDone: 1571, groupPending: 488, notInWave: 669, singleDone: 939, groupClosed: 2059, groupNotProduced: 488 },
-      { time: "2026-12-29 16:27", warehouse: "05仓", total: 15099, shipped: 13055, unshipped: 2044, groupOrders: 4707, groupDone: 3371, groupPending: 1336, notInWave: 1313, singleDone: 8813, groupClosed: 4242, groupNotProduced: 871 },
-      { time: "2026-12-29 16:27", warehouse: "06仓", total: 4203, shipped: 3047, unshipped: 1156, groupOrders: 2059, groupDone: 1791, groupPending: 268, notInWave: 625, singleDone: 988, groupClosed: 2059, groupNotProduced: 268 },
-      { time: "2026-12-29 16:57", warehouse: "05仓", total: 15470, shipped: 13829, unshipped: 1641, groupOrders: 4999, groupDone: 3863, groupPending: 1136, notInWave: 794, singleDone: 9253, groupClosed: 4576, groupNotProduced: 713 },
-      { time: "2026-12-29 16:57", warehouse: "06仓", total: 4345, shipped: 3221, unshipped: 1124, groupOrders: 2059, groupDone: 2059, groupPending: 0, notInWave: 607, singleDone: 1162, groupClosed: 2059, groupNotProduced: 0 },
-      { time: "2026-12-29 17:27", warehouse: "05仓", total: 15914, shipped: 14315, unshipped: 1599, groupOrders: 4999, groupDone: 4141, groupPending: 858, notInWave: 906, singleDone: 9608, groupClosed: 4707, groupNotProduced: 566 },
-      { time: "2026-12-29 17:27", warehouse: "06仓", total: 4501, shipped: 3227, unshipped: 1274, groupOrders: 2506, groupDone: 2059, groupPending: 447, notInWave: 146, singleDone: 1168, groupClosed: 2059, groupNotProduced: 0 },
-      { time: "2026-12-29 17:57", warehouse: "05仓", total: 16299, shipped: 14791, unshipped: 1508, groupOrders: 4999, groupDone: 4208, groupPending: 791, notInWave: 118, singleDone: 10084, groupClosed: 4707, groupNotProduced: 499 },
-      { time: "2026-12-29 17:57", warehouse: "06仓", total: 4618, shipped: 3619, unshipped: 999, groupOrders: 2506, groupDone: 2059, groupPending: 447, notInWave: 183, singleDone: 1559, groupClosed: 2060, groupNotProduced: 1 },
-      { time: "2026-12-29 18:27", warehouse: "05仓", total: 16332, shipped: 15403, unshipped: 929, groupOrders: 5555, groupDone: 4384, groupPending: 1171, notInWave: 0, singleDone: 10506, groupClosed: 4897, groupNotProduced: 513 },
-      { time: "2026-12-29 18:27", warehouse: "06仓", total: 4652, shipped: 4198, unshipped: 454, groupOrders: 2506, groupDone: 2334, groupPending: 172, notInWave: 1, singleDone: 1692, groupClosed: 2506, groupNotProduced: 172 },
-      { time: "2026-12-29 18:57", warehouse: "05仓", total: 16332, shipped: 16025, unshipped: 307, groupOrders: 5555, groupDone: 4611, groupPending: 944, notInWave: 0, singleDone: 10746, groupClosed: 5279, groupNotProduced: 668 },
-      { time: "2026-12-29 18:57", warehouse: "06仓", total: 4652, shipped: 4287, unshipped: 365, groupOrders: 2506, groupDone: 2506, groupPending: 0, notInWave: 1, singleDone: 1781, groupClosed: 2506, groupNotProduced: 0 },
-      { time: "2026-12-29 19:27", warehouse: "05仓", total: 16332, shipped: 16332, unshipped: 0, groupOrders: 5555, groupDone: 4956, groupPending: 599, notInWave: 0, singleDone: 10777, groupClosed: 5555, groupNotProduced: 599 },
-      { time: "2026-12-29 19:27", warehouse: "06仓", total: 4652, shipped: 4541, unshipped: 111, groupOrders: 2506, groupDone: 2506, groupPending: 0, notInWave: 1, singleDone: 2035, groupClosed: 2506, groupNotProduced: 0 },
-      { time: "2026-12-29 19:57", warehouse: "05仓", total: 16332, shipped: 16332, unshipped: 0, groupOrders: 5555, groupDone: 5330, groupPending: 225, notInWave: 0, singleDone: 10777, groupClosed: 5555, groupNotProduced: 225 },
-      { time: "2026-12-29 19:57", warehouse: "06仓", total: 4652, shipped: 4627, unshipped: 25, groupOrders: 2506, groupDone: 2506, groupPending: 0, notInWave: 1, singleDone: 2121, groupClosed: 2506, groupNotProduced: 0 },
-      { time: "2026-12-29 20:27", warehouse: "05仓", total: 16332, shipped: 16332, unshipped: 0, groupOrders: 5555, groupDone: 5555, groupPending: 0, notInWave: 0, singleDone: 10777, groupClosed: 5555, groupNotProduced: 0 },
-      { time: "2026-12-29 20:27", warehouse: "06仓", total: 4652, shipped: 4651, unshipped: 1, groupOrders: 2506, groupDone: 2506, groupPending: 0, notInWave: 1, singleDone: 2145, groupClosed: 2506, groupNotProduced: 0 },
-      { time: "2026-12-29 20:57", warehouse: "05仓", total: 16332, shipped: 16332, unshipped: 0, groupOrders: 5555, groupDone: 5555, groupPending: 0, notInWave: 0, singleDone: 10777, groupClosed: 5555, groupNotProduced: 0 },
-      { time: "2026-12-29 20:57", warehouse: "06仓", total: 4652, shipped: 4651, unshipped: 1, groupOrders: 2506, groupDone: 2506, groupPending: 0, notInWave: 1, singleDone: 2145, groupClosed: 2506, groupNotProduced: 0 },
-      { time: "2026-12-29 21:27", warehouse: "05仓", total: 16332, shipped: 16332, unshipped: 0, groupOrders: 5555, groupDone: 5555, groupPending: 0, notInWave: 0, singleDone: 10777, groupClosed: 5555, groupNotProduced: 0 },
-      { time: "2026-12-29 21:27", warehouse: "06仓", total: 4652, shipped: 4651, unshipped: 1, groupOrders: 2506, groupDone: 2506, groupPending: 0, notInWave: 1, singleDone: 2145, groupClosed: 2506, groupNotProduced: 0 },
-      { time: "2026-12-29 21:57", warehouse: "05仓", total: 16332, shipped: 16332, unshipped: 0, groupOrders: 5555, groupDone: 5555, groupPending: 0, notInWave: 0, singleDone: 10777, groupClosed: 5555, groupNotProduced: 0 },
-      { time: "2026-12-29 21:57", warehouse: "06仓", total: 4652, shipped: 4651, unshipped: 1, groupOrders: 2506, groupDone: 2506, groupPending: 0, notInWave: 1, singleDone: 2145, groupClosed: 2506, groupNotProduced: 0 }
+      { time: "2026-12-30 08:57", warehouse: "05仓", total: 8785, shipped: 0, unshipped: 8785, groupOrders: 1393, groupDone: 0, groupPending: 1393, notInWave: 3371, singleDone: 0, groupClosed: 0, groupNotProduced: 0 },
+      { time: "2026-12-30 08:57", warehouse: "06仓", total: 2107, shipped: 0, unshipped: 2107, groupOrders: 0, groupDone: 0, groupPending: 0, notInWave: 145, singleDone: 0, groupClosed: 0, groupNotProduced: 0 }
     ];
 
     const NUM_KEYS = ["total", "shipped", "unshipped", "groupOrders", "groupDone", "groupPending", "notInWave", "singleDone", "groupClosed", "groupNotProduced"];
